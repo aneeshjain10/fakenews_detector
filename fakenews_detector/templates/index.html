@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI FakeShield - Fake News & Deepfake Detector</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6c47ff;
+            --secondary: #ff4757;
+            --dark: #0a0e1a;
+            --card-bg: #12172b;
+            --border: #1e2d4a;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--dark);
+            color: #e0e8ff;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            min-height: 100vh;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: rgba(18, 23, 43, 0.95) !important;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+            padding: 14px 0;
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #6c47ff, #ff4757);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* HERO */
+        .hero {
+            background: linear-gradient(135deg, #0a0e1a 0%, #0d1530 50%, #0a0e1a 100%);
+            padding: 80px 0 60px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, rgba(108, 71, 255, 0.08) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffffff, #a78bff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+        }
+
+        .hero p { color: #8892b0; font-size: 1.15rem; position: relative; }
+
+        .badge-ai {
+            background: linear-gradient(135deg, #6c47ff, #9b72ff);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* TABS */
+        .detect-tabs {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-tabs {
+            border: none;
+            gap: 4px;
+            padding: 12px 24px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+        }
+
+        .nav-tabs .nav-link {
+            color: #8892b0;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .nav-tabs .nav-link:hover {
+            color: #fff;
+            border-color: var(--primary);
+            background: rgba(108, 71, 255, 0.1);
+        }
+
+        .nav-tabs .nav-link.active {
+            background: linear-gradient(135deg, #6c47ff, #9b72ff);
+            color: white !important;
+            border-color: transparent;
+        }
+
+        /* CARDS */
+        .detect-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 24px;
+            transition: border-color 0.3s;
+        }
+
+        .detect-card:hover { border-color: rgba(108, 71, 255, 0.4); }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title i { color: var(--primary); }
+
+        /* FORM ELEMENTS */
+        textarea, input[type="text"], input[type="url"] {
+            background: #0a0e1a !important;
+            border: 1px solid var(--border) !important;
+            color: #e0e8ff !important;
+            border-radius: 10px !important;
+            padding: 12px 16px !important;
+            transition: border-color 0.2s !important;
+        }
+
+        textarea:focus, input:focus {
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 3px rgba(108, 71, 255, 0.15) !important;
+            outline: none !important;
+        }
+
+        textarea::placeholder, input::placeholder { color: #4a5568 !important; }
+
+        /* UPLOAD ZONE */
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(108, 71, 255, 0.03);
+        }
+
+        .upload-zone:hover {
+            border-color: var(--primary);
+            background: rgba(108, 71, 255, 0.08);
+        }
+
+        .upload-zone.dragover {
+            border-color: var(--primary);
+            background: rgba(108, 71, 255, 0.12);
+        }
+
+        .upload-zone i { font-size: 2.5rem; color: #4a5568; margin-bottom: 12px; }
+        .upload-zone p { color: #8892b0; margin: 0; }
+        .upload-zone input[type="file"] { display: none; }
+
+        /* BUTTONS */
+        .btn-analyze {
+            background: linear-gradient(135deg, #6c47ff, #9b72ff);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 32px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .btn-analyze:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(108, 71, 255, 0.4);
+        }
+
+        .btn-analyze:disabled {
+            opacity: 0.6;
+            transform: none;
+            cursor: not-allowed;
+        }
+
+        /* RESULTS */
+        .result-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .verdict-badge {
+            display: inline-block;
+            padding: 10px 28px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        .verdict-danger { background: rgba(255, 71, 87, 0.15); color: #ff4757; border: 2px solid #ff4757; }
+        .verdict-warning { background: rgba(255, 165, 0, 0.15); color: #ffa502; border: 2px solid #ffa502; }
+        .verdict-success { background: rgba(46, 213, 115, 0.15); color: #2ed573; border: 2px solid #2ed573; }
+        .verdict-info { background: rgba(83, 166, 255, 0.15); color: #53a6ff; border: 2px solid #53a6ff; }
+        .verdict-secondary { background: rgba(150, 150, 150, 0.15); color: #aaa; border: 2px solid #aaa; }
+
+        /* STATS GRID */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .stat-item {
+            background: #0a0e1a;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-label { color: #8892b0; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+        .stat-value { color: #fff; font-size: 1.3rem; font-weight: 700; }
+
+        /* FLAGS */
+        .flag-item {
+            background: rgba(255, 165, 0, 0.08);
+            border: 1px solid rgba(255, 165, 0, 0.2);
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: #ffa502;
+        }
+
+        /* LOADING */
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* FOOTER */
+        footer {
+            background: var(--card-bg);
+            border-top: 1px solid var(--border);
+            padding: 30px 0;
+            text-align: center;
+            color: #4a5568;
+            margin-top: 60px;
+        }
+
+        /* FEATURE CARDS */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin: 40px 0;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .feature-card i {
+            font-size: 2rem;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .feature-card h6 { color: #fff; font-weight: 700; margin-bottom: 6px; }
+        .feature-card p { color: #8892b0; font-size: 0.85rem; margin: 0; }
+
+        /* IMAGE PREVIEW */
+        #imagePreview, #videoPreview {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 10px;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .label { color: #8892b0; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" href="#">
+            <i class="fas fa-shield-alt me-2"></i>AI FakeShield
+        </a>
+        <span class="badge-ai">Beta v1.0</span>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+    <div class="container">
+        <div class="mb-3">
+            <span class="badge-ai">🤖 AI Powered Detection</span>
+        </div>
+        <h1 class="mb-3">Fake News & Deepfake<br>Detection System</h1>
+        <p class="mb-4">Text, Image aur Video analyze karo AI ke saath<br>Cross-media verification ke saath</p>
+
+        <div class="feature-grid" style="max-width: 800px; margin: 30px auto 0;">
+            <div class="feature-card">
+                <i class="fas fa-newspaper" style="color: #6c47ff;"></i>
+                <h6>News Detection</h6>
+                <p>BERT/RoBERTa se fake news classify karo</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-image" style="color: #ff4757;"></i>
+                <h6>Image Analysis</h6>
+                <p>EfficientNet se deepfake face detect karo</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-video" style="color: #ffa502;"></i>
+                <h6>Video Analysis</h6>
+                <p>Frame-by-frame deepfake video detect karo</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-link" style="color: #2ed573;"></i>
+                <h6>Cross-Media Check</h6>
+                <p>Text aur image consistency verify karo</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- MAIN CONTENT -->
+<div class="detect-tabs">
+    <div class="container">
+        <ul class="nav nav-tabs" id="mainTabs">
+            <li class="nav-item">
+                <a class="nav-link active" href="#text" data-bs-toggle="tab">
+                    <i class="fas fa-file-alt me-2"></i>Text / News
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#image" data-bs-toggle="tab">
+                    <i class="fas fa-image me-2"></i>Image
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#video" data-bs-toggle="tab">
+                    <i class="fas fa-video me-2"></i>Video
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#crossmedia" data-bs-toggle="tab">
+                    <i class="fas fa-project-diagram me-2"></i>Cross-Media
+                </a>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-7">
+            <div class="tab-content" id="tabContent">
+
+                <!-- TEXT TAB -->
+                <div class="tab-pane fade show active" id="text">
+                    <div class="detect-card">
+                        <div class="card-title">
+                            <i class="fas fa-file-alt"></i>
+                            Text / News Analysis
+                        </div>
+                        <div class="mb-3">
+                            <div class="label">News URL (optional)</div>
+                            <input type="url" id="newsUrl" class="form-control" placeholder="https://example.com/article...">
+                        </div>
+                        <div class="mb-3">
+                            <div class="label">Ya Direct Text Paste karo</div>
+                            <textarea id="newsText" class="form-control" rows="8"
+                                placeholder="Yahan news article ka text paste karo...&#10;&#10;Ya koi bhi text analyze karna ho woh dalo..."></textarea>
+                        </div>
+                        <button class="btn-analyze" onclick="analyzeText()">
+                            <i class="fas fa-search me-2"></i>Analyze Text
+                        </button>
+                    </div>
+                </div>
+
+                <!-- IMAGE TAB -->
+                <div class="tab-pane fade" id="image">
+                    <div class="detect-card">
+                        <div class="card-title">
+                            <i class="fas fa-image"></i>
+                            Image Deepfake Analysis
+                        </div>
+                        <div class="upload-zone" onclick="document.getElementById('imageFile').click()"
+                             ondrop="handleDrop(event, 'image')" ondragover="event.preventDefault(); this.classList.add('dragover')"
+                             ondragleave="this.classList.remove('dragover')">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p><strong>Image yahan drop karo</strong> ya click karke select karo</p>
+                            <p style="font-size: 0.8rem; margin-top: 8px;">JPG, PNG, WEBP support | Max 10MB</p>
+                            <input type="file" id="imageFile" accept="image/*" onchange="previewFile(event, 'image')">
+                        </div>
+                        <img id="imagePreview" alt="Preview">
+                        <button class="btn-analyze mt-3" onclick="analyzeImage()">
+                            <i class="fas fa-search me-2"></i>Analyze Image
+                        </button>
+                    </div>
+                </div>
+
+                <!-- VIDEO TAB -->
+                <div class="tab-pane fade" id="video">
+                    <div class="detect-card">
+                        <div class="card-title">
+                            <i class="fas fa-video"></i>
+                            Video Deepfake Analysis
+                        </div>
+                        <div class="upload-zone" onclick="document.getElementById('videoFile').click()"
+                             ondrop="handleDrop(event, 'video')" ondragover="event.preventDefault(); this.classList.add('dragover')"
+                             ondragleave="this.classList.remove('dragover')">
+                            <i class="fas fa-film"></i>
+                            <p><strong>Video yahan drop karo</strong> ya click karke select karo</p>
+                            <p style="font-size: 0.8rem; margin-top: 8px;">MP4, AVI, MOV support | Max 100MB</p>
+                            <input type="file" id="videoFile" accept="video/*" onchange="previewFile(event, 'video')">
+                        </div>
+                        <video id="videoPreview" controls style="max-width:100%; border-radius:10px; margin-top:12px; display:none;"></video>
+                        <button class="btn-analyze mt-3" onclick="analyzeVideo()">
+                            <i class="fas fa-search me-2"></i>Analyze Video
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CROSS MEDIA TAB -->
+                <div class="tab-pane fade" id="crossmedia">
+                    <div class="detect-card">
+                        <div class="card-title">
+                            <i class="fas fa-project-diagram"></i>
+                            Cross-Media Verification
+                        </div>
+                        <p style="color: #8892b0; font-size: 0.9rem; margin-bottom: 20px;">
+                            Check karo ki news text aur uske saath di gayi image actually consistent hain ya misleading
+                        </p>
+                        <div class="mb-3">
+                            <div class="label">News Text</div>
+                            <textarea id="crossText" class="form-control" rows="5"
+                                placeholder="News article ka text yahan dalo..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <div class="label">Image URL</div>
+                            <input type="url" id="crossImageUrl" class="form-control"
+                                placeholder="https://example.com/image.jpg">
+                        </div>
+                        <button class="btn-analyze" onclick="analyzeCrossMedia()">
+                            <i class="fas fa-project-diagram me-2"></i>Cross-Verify
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- RESULTS PANEL -->
+        <div class="col-lg-5">
+            <!-- Loading -->
+            <div class="loading-spinner" id="loadingSpinner">
+                <div class="spinner"></div>
+                <p style="color: #8892b0;">AI analyze kar raha hai...</p>
+            </div>
+
+            <!-- Result Box -->
+            <div class="result-box" id="resultBox">
+                <div id="resultContent"></div>
+            </div>
+
+            <!-- Placeholder -->
+            <div class="detect-card text-center" id="placeholderBox" style="padding: 60px 20px;">
+                <i class="fas fa-shield-alt" style="font-size: 3rem; color: #2a3555; margin-bottom: 16px; display: block;"></i>
+                <h6 style="color: #4a5568; margin-bottom: 8px;">Results yahaan aayenge</h6>
+                <p style="color: #2a3555; font-size: 0.85rem; margin: 0;">Koi bhi tab select karke content analyze karo</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+    <div class="container">
+        <p style="margin-bottom: 6px; color: #6c757d;">
+            <i class="fas fa-shield-alt me-2" style="color: #6c47ff;"></i>
+            AI FakeShield - Fake News & Deepfake Detection
+        </p>
+        <p style="font-size: 0.8rem; color: #2a3555;">
+            Built with Flask + PyTorch + HuggingFace Transformers
+        </p>
+    </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script>
+    function showLoading() {
+        document.getElementById('loadingSpinner').style.display = 'block';
+        document.getElementById('resultBox').style.display = 'none';
+        document.getElementById('placeholderBox').style.display = 'none';
+    }
+
+    function showResult(data) {
+        document.getElementById('loadingSpinner').style.display = 'none';
+        document.getElementById('placeholderBox').style.display = 'none';
+        const box = document.getElementById('resultBox');
+        box.style.display = 'block';
+        document.getElementById('resultContent').innerHTML = buildResultHTML(data);
+    }
+
+    function buildResultHTML(data) {
+        if (data.error) {
+            return `<div class="alert alert-danger">${data.error}</div>`;
+        }
+
+        const colorMap = { danger: 'verdict-danger', warning: 'verdict-warning', success: 'verdict-success', info: 'verdict-info', secondary: 'verdict-secondary' };
+        const verdictClass = colorMap[data.verdict_color] || 'verdict-info';
+
+        let html = `
+            <div class="text-center mb-3">
+                <div class="verdict-badge ${verdictClass}">${data.verdict}</div>
+            </div>
+        `;
+
+        // Stats
+        html += `<div class="stats-grid">`;
+
+        if (data.fake_probability) {
+            html += statItem('Fake Probability', data.fake_probability);
+        }
+        if (data.deepfake_probability) {
+            html += statItem('Deepfake Probability', data.deepfake_probability);
+        }
+        if (data.credibility_score !== undefined) {
+            html += statItem('Credibility Score', data.credibility_score + '/100');
+        }
+        if (data.confidence) {
+            html += statItem('Confidence', data.confidence);
+        }
+        if (data.sentiment) {
+            html += statItem('Sentiment', data.sentiment);
+        }
+        if (data.faces_detected !== undefined) {
+            html += statItem('Faces Detected', data.faces_detected);
+        }
+        if (data.frames_analyzed) {
+            html += statItem('Frames Analyzed', data.frames_analyzed);
+        }
+        if (data.text_image_similarity) {
+            html += statItem('Text-Image Match', data.text_image_similarity);
+        }
+
+        html += `</div>`;
+
+        // Flags
+        const flags = data.flags || data.artifacts || [];
+        if (flags.length > 0) {
+            html += `<div style="margin-top: 16px;"><div class="label">⚠️ Issues Found</div>`;
+            flags.forEach(flag => {
+                html += `<div class="flag-item">${flag}</div>`;
+            });
+            html += `</div>`;
+        }
+
+        // Model info
+        if (data.model_used) {
+            html += `
+                <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #1e2d4a;">
+                    <div class="label">Model Used</div>
+                    <div style="color: #8892b0; font-size: 0.85rem;">${data.model_used}</div>
+                </div>
+            `;
+        }
+
+        if (data.analyzed_at) {
+            html += `<div style="color: #2a3555; font-size: 0.8rem; margin-top: 8px;">Analyzed: ${data.analyzed_at}</div>`;
+        }
+
+        return html;
+    }
+
+    function statItem(label, value) {
+        return `
+            <div class="stat-item">
+                <div class="stat-label">${label}</div>
+                <div class="stat-value">${value}</div>
+            </div>
+        `;
+    }
+
+    async function analyzeText() {
+        const text = document.getElementById('newsText').value;
+        const url = document.getElementById('newsUrl').value;
+        if (!text && !url) { alert('Text ya URL zaroori hai!'); return; }
+        showLoading();
+        try {
+            const res = await fetch('/analyze/text', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text, url })
+            });
+            const data = await res.json();
+            showResult(data);
+        } catch(e) {
+            showResult({ error: 'Server se connection fail hua. Flask app chal raha hai?' });
+        }
+    }
+
+    async function analyzeImage() {
+        const file = document.getElementById('imageFile').files[0];
+        if (!file) { alert('Pehle image select karo!'); return; }
+        showLoading();
+        const formData = new FormData();
+        formData.append('file', file);
+        try {
+            const res = await fetch('/analyze/image', { method: 'POST', body: formData });
+            const data = await res.json();
+            showResult(data);
+        } catch(e) {
+            showResult({ error: 'Server se connection fail hua.' });
+        }
+    }
+
+    async function analyzeVideo() {
+        const file = document.getElementById('videoFile').files[0];
+        if (!file) { alert('Pehle video select karo!'); return; }
+        showLoading();
+        const formData = new FormData();
+        formData.append('file', file);
+        try {
+            const res = await fetch('/analyze/video', { method: 'POST', body: formData });
+            const data = await res.json();
+            showResult(data);
+        } catch(e) {
+            showResult({ error: 'Server se connection fail hua.' });
+        }
+    }
+
+    async function analyzeCrossMedia() {
+        const text = document.getElementById('crossText').value;
+        const image_url = document.getElementById('crossImageUrl').value;
+        if (!text || !image_url) { alert('Text aur Image URL dono zaroori hain!'); return; }
+        showLoading();
+        try {
+            const res = await fetch('/analyze/cross-media', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text, image_url })
+            });
+            const data = await res.json();
+            showResult(data);
+        } catch(e) {
+            showResult({ error: 'Server se connection fail hua.' });
+        }
+    }
+
+    function previewFile(event, type) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        if (type === 'image') {
+            const img = document.getElementById('imagePreview');
+            img.src = url; img.style.display = 'block';
+        } else {
+            const vid = document.getElementById('videoPreview');
+            vid.src = url; vid.style.display = 'block';
+        }
+    }
+
+    function handleDrop(event, type) {
+        event.preventDefault();
+        event.currentTarget.classList.remove('dragover');
+        const file = event.dataTransfer.files[0];
+        if (!file) return;
+        const input = document.getElementById(type + 'File');
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        input.files = dt.files;
+        previewFile({ target: input }, type);
+    }
+</script>
+
+</body>
+</html>
